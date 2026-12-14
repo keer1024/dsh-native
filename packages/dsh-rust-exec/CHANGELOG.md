@@ -2,6 +2,38 @@
 
 All notable changes to `dsh-rust-exec` (the DSH Host plugin) and its `dsh-rust-worker` sidecar.
 
+## 1.8.0 — 2026-12-14
+
+DSH 0.3.0-rc.1 refuses to load 1.7.8 outright: `plugin_manager` reports
+`incompatible-version` because both client peers stopped at `^0.2.1-rc.1`. Relaxing the range alone
+was not enough — 0.3.0 also **removed** the `settings.plugins.tab` slot this plugin registered into,
+so the settings page would have stayed empty even after the bundle loaded.
+
+### Fixed — loads and shows its tab on 0.3.0
+- `package.json`: both `@deepseek-ai/dsh-client-locale` and `@deepseek-ai/dsh-client-ui-slots` peers
+  gained `|| ^0.3.0-rc.1`. Per `dsh-app-boot/src/plugin-compatibility.ts`, an unsatisfied
+  `@deepseek-ai/dsh*` peer is what produces `incompatible-version`, so this is the gate.
+- `client.js`: the settings tab now registers on **both** slot names — `plugins.tab` (the root-level
+  list slot 0.3.0 ships, `id: 'dsh-rust-exec'`, `order: 20`, lazy `label`) and the old
+  `settings.plugins.tab`. `ctx.slots.inject(name, cb)` only runs `cb` when the slot exists, so each
+  host sees exactly one tab; neither registration needs the other's props.
+- `RustExecPanel` still takes no props, so the owner-props contract of the new slot
+  (`install` / `update` / `openPackage`) is not something this tab has to implement.
+
+### Tests
+- `tools/monitor_render_test.mjs`: new block filters registrations by `options.id === 'dsh-rust-exec'`
+  and asserts the tab appears under **both** names with `order === 20` and a function `label`, and
+  that `plugins.tab` is in the additive list names. Red before the change
+  (`FAIL tab registered on plugins.tab (dsh 0.3.0+)`), green after.
+
+### Verified on the real host
+- `plugin_manager list_bundles`: `dsh-rust-exec` reports `version: "1.8.0"` with no `error` and no
+  `requirements` field (was `incompatible-version` on 1.7.8); `set_bundle enabled:true` answers
+  `application: "applied"`.
+- `rust_health`: worker came up, host `restarts 0`, `http routes: 8 mounted`.
+- Regression: `monitor_render_test` / `projection_render_test` ALL PASS, `panel_render_test` ALL
+  CHECKS PASSED.
+
 ## 1.7.8 — 2026-11-05
 
 1.7.7 shipped the per-tool switches, and the report came back the same day: "where in the UI am I

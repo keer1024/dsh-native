@@ -7,7 +7,7 @@
 <p align="center"><code>a resident Rust sidecar for DeepSeek Harness</code></p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.7.8-2f6fed?style=flat-square">
+  <img alt="version" src="https://img.shields.io/badge/version-1.8.0-2f6fed?style=flat-square">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-3fb950?style=flat-square">
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078d4?style=flat-square">
   <img alt="dsh" src="https://img.shields.io/badge/DSH-desktop-6f42c1?style=flat-square">
@@ -74,10 +74,10 @@ curl http://127.0.0.1:<port>/api/dsh-rust-exec/health
 
 ```powershell
 # 先校验（可选但推荐）
-Get-FileHash .\bin\dsh-rust-exec-1.7.8.tgz -Algorithm SHA256
-# 与 bin\dsh-rust-exec-1.7.8.tgz.sha256 里的摘要比对
+Get-FileHash .\bin\dsh-rust-exec-1.8.0.tgz -Algorithm SHA256
+# 与 bin\dsh-rust-exec-1.8.0.tgz.sha256 里的摘要比对
 
-npm i .\bin\dsh-rust-exec-1.7.8.tgz
+npm i .\bin\dsh-rust-exec-1.8.0.tgz
 ```
 
 目标机要求、profile 两处改动、SmartScreen 与常见失败见 [分发与跨机安装](docs/rust-exec-plugin/DISTRIBUTION.md)。
@@ -178,10 +178,13 @@ Loader 行的 `config` 由 `Config['~standard'].validate` 校验，非法值直�
 ## 兼容性与限制
 
 - **平台**：仅 Windows 10/11 x64。macOS/Linux 需要另出二进制。
-- **DSH**：实测 0.2.1-rc.2 / Electron 44 / Node 24；DSH 仍在 rc，插件契约可能变。
+- **DSH**：实测 0.3.0-rc.1 / Electron 44 / Node 24；peer 范围同时覆盖 0.1/0.2/0.3 三个 rc 线，
+  0.2.x 与 0.3.x 上都能加载：客户端分页同时注册 `plugins.tab`（0.3.0 起）与
+  `settings.plugins.tab`（0.2.x），`ctx.slots.inject` 只在名字存在时执行回调，所以只渲染一个分页。
+  DSH 仍在 rc，插件契约可能变。
 - **Node**：host 插件只用 `node:` 内置模块，≥22 即可。
 - **只读投影**：真相源仍是 DSH 会话日志，插件不写回；投影可丢弃可重建。
-- **分发状态**：包名 `dsh-rust-exec`（npm 上尚未注册；`dsh-native` 上的 `0.0.0-stage` 是旧占位，不要装）。1.7.8 的安装包以 `dsh-rust-exec-1.7.8.tgz` 同时发布在 GitHub Release `v1.7.7` 与仓库根 `bin/`，也可走 GitHub 源码或目录 link，步骤见 [DISTRIBUTION.md](docs/rust-exec-plugin/DISTRIBUTION.md)。
+- **分发状态**：包名 `dsh-rust-exec`（npm 上尚未注册；`dsh-native` 上的 `0.0.0-stage` 是旧占位，不要装）。1.8.0 的安装包以 `dsh-rust-exec-1.8.0.tgz` 同时发布在 GitHub Release 与仓库根 `bin/`，也可走 GitHub 源码或目录 link，步骤见 [DISTRIBUTION.md](docs/rust-exec-plugin/DISTRIBUTION.md)。
 
 ## 维护者
 
@@ -214,7 +217,8 @@ node tools\build_plugin.mjs --no-archive    # 只更新 bin/，不碰 dist/
 - **8 routes** — `/api/dsh-rust-exec/{metrics,cache,health,events,sessions,session,session/body,config}`
 - **UI** — pinned-header projection view, Grafana-style monitor, `dsh-rust-exec` resource strip
 - **Async start** — DSH boots first; the worker starts 1.2 s later and the UI back-fills data the moment `readiness` turns `ready`
-- **Install** — `pnpm add dsh-rust-exec`, add `dsh-rust-exec` to `dsh.profile.bundles`, restart DSH; or `npm i ./bin/dsh-rust-exec-1.7.5.tgz`
+- **Install** — `pnpm add dsh-rust-exec`, add `dsh-rust-exec` to `dsh.profile.bundles`, restart DSH; or `npm i ./bin/dsh-rust-exec-1.8.0.tgz`
+- **Compatibility** — peer ranges cover the 0.1/0.2/0.3 DSH rc lines; the client tab registers on both `plugins.tab` (0.3.0+) and `settings.plugins.tab` (0.2.x)
 - **Source install** — `dsh plugin --profile web add github:keer1024/dsh-native#path:/packages/dsh-rust-exec`
 - **Requires** — Windows 10/11 x64 · DSH desktop · PowerShell 5.1 (no Node.js on the target machine)
 

@@ -2236,6 +2236,19 @@ window.__ModuleLoader__.load({
         // 三个 slot 各自 try/catch：任一 slot 缺失或契约变化，不能拖垮另外两个。
         if (!ctx.slots || typeof ctx.slots.inject !== 'function') return
         // Each registration is independent: one unavailable slot must not cost the other.
+        // 设置页的插件分页在 dsh 0.3.0-rc.1 改了名：`settings.plugins.tab` → 根级 `plugins.tab`
+        // （旧名字在 0.3.0 全树零命中）。两个名字都注册：新宿主只认后者、老宿主只认前者，
+        // 而 slots.inject 只在名字存在时才执行回调，所以两边各挂一次，不会重复渲染。
+        try {
+          ctx.slots.inject('plugins.tab', () => ctx.slots.register({
+            name: 'plugins.tab',
+            id: 'dsh-rust-exec',
+            order: 20,
+            label: () => 'dsh-rust-exec',
+          }, RustExecPanel))
+        } catch {
+          // Root plugin tab unavailable (dsh < 0.3.0): the legacy name below still applies.
+        }
         try {
           ctx.slots.inject('settings.plugins.tab', () => ctx.slots.register({
             name: 'settings.plugins.tab',
@@ -2244,7 +2257,7 @@ window.__ModuleLoader__.load({
             label: () => 'dsh-rust-exec',
           }, RustExecPanel))
         } catch {
-          // Slot contract changed or slot missing: the panel simply does not appear.
+          // Legacy settings tab gone (dsh >= 0.3.0): the root plugin tab above still applies.
         }
         // Additive Conversation View: a plugin-rendered view beside the shipped chat/trajectory
         // views (list slot, replaceRisk "none"); the shipped views stay selected by default.

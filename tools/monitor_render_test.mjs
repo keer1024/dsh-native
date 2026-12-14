@@ -192,10 +192,19 @@ const unmount = async () => {
 }
 
 console.log('\n=== registration contract ===')
-check('settings tab registered as dsh-rust-exec', Boolean(byId('dsh-rust-exec')) && byId('dsh-rust-exec').options.name === 'settings.plugins.tab')
+// 0.3.0-rc.1 把设置页的插件分页从 `settings.plugins.tab` 改名成根级 `plugins.tab`，
+// 且旧名字在宿主里已完全消失。面板必须两个名字都注册：新宿主只认 `plugins.tab`，
+// 老宿主只认 `settings.plugins.tab`，两边各自注入，不会重复渲染。
+const tabRegistrations = registrations.filter((r) => r.options.id === 'dsh-rust-exec')
+const tabNames = tabRegistrations.map((r) => r.options.name)
+check('tab registered on plugins.tab (dsh 0.3.0+)', tabNames.includes('plugins.tab'), tabNames.join(','))
+check('tab still registered on settings.plugins.tab (legacy hosts)', tabNames.includes('settings.plugins.tab'), tabNames.join(','))
+check('both tab registrations share order 20 and a label thunk',
+  tabRegistrations.every((r) => r.options.order === 20 && typeof r.options.label === 'function'),
+  JSON.stringify(tabRegistrations.map((r) => ({ order: r.options.order, label: typeof r.options.label }))))
 check('no panel-rail entries left', !registrations.some((r) => r.options.name === 'sidebar.panellist'), JSON.stringify(registrations.map((r) => r.options.name)))
 check('composer-dock strip registered', Boolean(byId('dsh-rust-exec-strip')) && byId('dsh-rust-exec-strip').options.name === 'conversation.composer.dock')
-check('both use additive list slots', ['settings.plugins.tab', 'conversation.composer.dock'].every((name) => name !== 'root'))
+check('both use additive list slots', ['plugins.tab', 'settings.plugins.tab', 'conversation.composer.dock'].every((name) => name !== 'root'))
 
 console.log('\n=== ambient strip (composer dock) ===')
 await render(byId('dsh-rust-exec-strip').Component)

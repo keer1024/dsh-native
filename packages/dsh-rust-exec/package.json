@@ -1,6 +1,6 @@
 {
   "name": "dsh-rust-exec",
-  "version": "1.7.8",
+  "version": "1.8.0",
   "type": "module",
   "main": "./index.js",
   "description": "dsh-rust-exec: resident Rust worker (lane pool, session affinity, soft RSS/CPU limits) for command execution, sha256-guarded file IO, code indexing and search, session-log projection and resource sampling; host-side JSON-RPC middleware with 8 HTTP routes and 11 tools, plus a pinned projection view, a Grafana-style monitor and a resource status strip.",
@@ -33,8 +33,8 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-client-locale": "^0.1.0-rc.1 || ^0.2.0-rc.1 || ^0.2.1-rc.1",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.1.0-rc.1 || ^0.2.0-rc.1 || ^0.2.1-rc.1"
+    "@deepseek-ai/dsh-client-locale": "^0.1.0-rc.1 || ^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.1.0-rc.1 || ^0.2.0-rc.1 || ^0.2.1-rc.1 || ^0.3.0-rc.1"
   },
   "files": [
     "index.js",
