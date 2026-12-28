@@ -2,6 +2,30 @@
 
 All notable changes to `dsh-rust-exec` (the DSH Host plugin) and its `dsh-rust-worker` sidecar.
 
+## 1.8.1 — 2026-12-28
+
+DSH 0.4.0-rc.1 is the current desktop runtime. The plugin's 1.8.0 peer ranges only covered
+0.1/0.2/0.3 rc lines, so the host compatibility gate reported `incompatible-version` before the
+bundle could load. The slot contract used by the client tab is unchanged in 0.4.0-rc.1
+(`plugins.tab` is still the root list slot; `settings.plugins.tab` remains a harmless legacy
+registration behind `ctx.slots.inject`).
+
+### Fixed — loads on DSH 0.4.0-rc.1
+- `package.json`: both `@deepseek-ai/dsh-client-locale` and `@deepseek-ai/dsh-client-ui-slots` peers
+  gained `|| ^0.4.0-rc.1`.
+- Added `tools/host_compat_test.mjs`, which runs the host's own
+  `evaluatePluginCompatibility` against the installed desktop runtime. It failed on the old peer
+  ranges and passes once both peers include `^0.4.0-rc.1`.
+
+### Verified
+- `node tools/host_compat_test.mjs`: `compatible: dsh-rust-exec@1.8.0 with dsh 0.4.0-rc.1`.
+- Real host `plugin_manager list_bundles`: `dsh-rust-exec` 1.8.0 is enabled and has no `error`.
+- Regression: monitor/panel/projection render tests, `check_client_identity` (20/20),
+  `tool_switch_test`, `harness` (failures: 0) and `mount` (ready, routes=8) all pass.
+
+### Release
+- GitHub Release tarball only (no npm publish); version bumped to 1.8.1 for the market entry.
+
 ## 1.8.0 — 2026-12-14
 
 DSH 0.3.0-rc.1 refuses to load 1.7.8 outright: `plugin_manager` reports
