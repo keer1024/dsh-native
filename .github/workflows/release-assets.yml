@@ -1,0 +1,30 @@
+name: release-assets
+
+# 在 tag 推送时创建 GitHub Release，并上传预构建 tarball + sha256。
+# 不依赖 PAT/NPM_TOKEN，使用 Actions 自带的 GITHUB_TOKEN。
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create GitHub Release and upload assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $ver = $tag.TrimStart('v')
+          $tgz = "bin/dsh-rust-exec-$ver.tgz"
+          $sha = "$tgz.sha256"
+          if (-not (Test-Path $tgz)) { throw "missing $tgz" }
+          if (-not (Test-Path $sha)) { throw "missing $sha" }
+          gh release create $tag $tgz $sha --title "v$ver" --generate-notes --verify-tag
